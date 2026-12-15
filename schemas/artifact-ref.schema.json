@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AIpRoBuilder/flowx-toonflow/schemas/artifact-ref.schema.json",
+  "title": "FlowX-Toonflow Artifact Reference",
+  "description": "A stable reference to a file owned by Toonflow or FlowX. Paths are always workspace-relative for the owning provider.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provider", "path", "mimeType", "mediaType"],
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": ["toonflow", "flowx"]
+    },
+    "assetId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "path": {
+      "$ref": "#/$defs/workspacePath"
+    },
+    "mimeType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+$"
+    },
+    "mediaType": {
+      "type": "string",
+      "enum": ["image", "video", "audio", "text", "json"]
+    },
+    "sizeBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "durationSeconds": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "mediaType": { "const": "image" } }, "required": ["mediaType"] },
+      "then": { "properties": { "mimeType": { "pattern": "^image/" } } }
+    },
+    {
+      "if": { "properties": { "mediaType": { "const": "video" } }, "required": ["mediaType"] },
+      "then": { "properties": { "mimeType": { "pattern": "^video/" } } }
+    },
+    {
+      "if": { "properties": { "mediaType": { "const": "audio" } }, "required": ["mediaType"] },
+      "then": { "properties": { "mimeType": { "pattern": "^audio/" } } }
+    },
+    {
+      "if": { "properties": { "mediaType": { "const": "text" } }, "required": ["mediaType"] },
+      "then": { "properties": { "mimeType": { "pattern": "^text/" } } }
+    },
+    {
+      "if": { "properties": { "mediaType": { "const": "json" } }, "required": ["mediaType"] },
+      "then": {
+        "properties": {
+          "mimeType": { "pattern": "^(application/(?:[A-Za-z0-9.+-]*\\+)?json|text/json)$" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "workspacePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "allOf": [
+        { "pattern": "^[^/\\\\]" },
+        { "not": { "pattern": "^[A-Za-z]:" } },
+        { "not": { "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:" } },
+        { "not": { "pattern": "(^|/)\\.\\.($|/)" } },
+        { "not": { "pattern": "//" } },
+        { "not": { "pattern": "/$" } },
+        { "not": { "pattern": "\\\\" } },
+        { "not": { "pattern": "[\\u0000-\\u001F]" } }
+      ]
+    }
+  }
+}

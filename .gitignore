@@ -3,6 +3,12 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Node / plugin build output
+node_modules/
+dist/
+.bun/
+.venv/
+
 # C extensions
 *.so
 

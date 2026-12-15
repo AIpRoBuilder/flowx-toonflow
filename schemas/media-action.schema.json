@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AIpRoBuilder/flowx-toonflow/schemas/media-action.schema.json",
+  "title": "FlowX-Toonflow Media Action",
+  "description": "A structured media generation request handed from FlowX to the Toonflow flowxBridge. actionId is the idempotency key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "actionId",
+    "workflowId",
+    "workflowVersion",
+    "runId",
+    "stepId",
+    "mediaType",
+    "prompt",
+    "outputDirectory"
+  ],
+  "properties": {
+    "actionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "workflowId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "workflowVersion": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "runId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "stepId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "mediaType": {
+      "type": "string",
+      "enum": ["image", "video", "audio"]
+    },
+    "providerId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "modelId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "prompt": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "outputDirectory": { "$ref": "#/$defs/workspacePath" },
+    "references": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/toonflowArtifactRef" }
+    },
+    "firstFrame": { "$ref": "#/$defs/toonflowArtifactRef" },
+    "lastFrame": { "$ref": "#/$defs/toonflowArtifactRef" },
+    "ratio": { "type": "string", "maxLength": 32 },
+    "resolution": { "type": "string", "maxLength": 32 },
+    "size": { "type": "string", "maxLength": 32 },
+    "duration": { "type": "integer", "minimum": 1, "maximum": 600 },
+    "generateAudio": { "type": "boolean" },
+    "voice": { "type": "string", "maxLength": 200 },
+    "speed": { "type": "number", "minimum": 0.25, "maximum": 4 },
+    "volume": { "type": "number", "minimum": 0, "maximum": 4 },
+    "pitch": { "type": "number", "minimum": -12, "maximum": 12 },
+    "language": { "type": "string", "maxLength": 100 },
+    "format": { "type": "string", "maxLength": 32 },
+    "sampleRate": { "type": "integer", "minimum": 8000, "maximum": 192000 },
+    "allowRetry": { "type": "boolean", "default": false },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "mediaType": { "const": "image" } }, "required": ["mediaType"] },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["duration"] },
+            { "required": ["firstFrame"] },
+            { "required": ["lastFrame"] },
+            { "required": ["generateAudio"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "mediaType": { "const": "audio" } }, "required": ["mediaType"] },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["firstFrame"] },
+            { "required": ["lastFrame"] }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "workspacePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "allOf": [
+        { "pattern": "^[^/\\\\]" },
+        { "not": { "pattern": "^[A-Za-z]:" } },
+        { "not": { "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:" } },
+        { "not": { "pattern": "(^|/)\\.\\.($|/)" } },
+        { "not": { "pattern": "//" } },
+        { "not": { "pattern": "/$" } },
+        { "not": { "pattern": "\\\\" } },
+        { "not": { "pattern": "[\\u0000-\\u001F]" } }
+      ]
+    },
+    "toonflowArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "path", "mimeType", "mediaType"],
+      "properties": {
+        "provider": { "type": "string", "const": "toonflow" },
+        "assetId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "path": { "$ref": "#/$defs/workspacePath" },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+$"
+        },
+        "mediaType": { "type": "string", "enum": ["image", "video", "audio", "text", "json"] },
+        "sizeBytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "durationSeconds": { "type": "number", "minimum": 0 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mediaType": { "const": "image" } }, "required": ["mediaType"] },
+          "then": { "properties": { "mimeType": { "pattern": "^image/" } } }
+        },
+        {
+          "if": { "properties": { "mediaType": { "const": "video" } }, "required": ["mediaType"] },
+          "then": { "properties": { "mimeType": { "pattern": "^video/" } } }
+        },
+        {
+          "if": { "properties": { "mediaType": { "const": "audio" } }, "required": ["mediaType"] },
+          "then": { "properties": { "mimeType": { "pattern": "^audio/" } } }
+        },
+        {
+          "if": { "properties": { "mediaType": { "const": "text" } }, "required": ["mediaType"] },
+          "then": { "properties": { "mimeType": { "pattern": "^text/" } } }
+        },
+        {
+          "if": { "properties": { "mediaType": { "const": "json" } }, "required": ["mediaType"] },
+          "then": {
+            "properties": {
+              "mimeType": { "pattern": "^(application/(?:[A-Za-z0-9.+-]*\\+)?json|text/json)$" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0",
+  "integrationId": "flowx-toonflow",
+  "workflowId": "comic_production",
+  "workflowVersion": "v1",
+  "runId": "run_001",
+  "canvasId": "comic/canvas.json",
+  "items": [
+    {
+      "projectionId": "comic.character_design",
+      "sourceNodeId": "character_design",
+      "label": "Character Design",
+      "kind": "image",
+      "status": "completed",
+      "group": "characters",
+      "order": 10,
+      "summary": "Approved protagonist reference sheet.",
+      "artifacts": [
+        {
+          "provider": "toonflow",
+          "path": "flowx/comic/characters/character_001.png",
+          "mimeType": "image/png",
+          "mediaType": "image",
+          "sizeBytes": 1843200,
+          "sha256": "8f14e45fceea167a5a36dedd4bea2543c1a3b6f3c8b7a3f8d7f6f4b2a19c0d1e"
+        }
+      ]
+    },
+    {
+      "projectionId": "comic.storyboard",
+      "sourceNodeId": "create_storyboard",
+      "label": "Storyboard",
+      "kind": "text",
+      "status": "completed",
+      "group": "storyboard",
+      "order": 20,
+      "summary": "Six shots, 5 seconds each.",
+      "artifacts": [],
+      "metadata": {
+        "inlineText": "# Storyboard\n\n1. Rainy alley, 5s\n2. Rooftop jump, 5s\n3. Market chase, 5s\n4. Bridge confrontation, 5s\n5. Train escape, 5s\n6. Sunrise resolution, 5s\n"
+      }
+    },
+    {
+      "projectionId": "comic.shot_003_video",
+      "sourceNodeId": "generate_shot_videos.shot_003",
+      "label": "Shot 003",
+      "kind": "video",
+      "status": "completed",
+      "group": "shots",
+      "order": 30,
+      "summary": "Roof jump, 5 seconds.",
+      "artifacts": [
+        {
+          "provider": "toonflow",
+          "path": "flowx/comic/shots/shot_003.mp4",
+          "mimeType": "video/mp4",
+          "mediaType": "video",
+          "sizeBytes": 5242880,
+          "durationSeconds": 5
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "sourceProjectionId": "comic.storyboard",
+      "targetProjectionId": "comic.character_design",
+      "relation": "reference_asset"
+    },
+    {
+      "sourceProjectionId": "comic.shot_003_video",
+      "targetProjectionId": "comic.storyboard",
+      "relation": "derived_from"
+    }
+  ]
+}

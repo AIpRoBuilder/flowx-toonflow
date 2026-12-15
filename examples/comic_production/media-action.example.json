@@ -1,0 +1,21 @@
+{
+  "actionId": "flowx_run_001_generate_character_refs_a1",
+  "workflowId": "comic_production",
+  "workflowVersion": "v1",
+  "runId": "run_001",
+  "stepId": "generate_character_refs",
+  "mediaType": "image",
+  "providerId": "toonflow",
+  "modelId": "seedream-4",
+  "prompt": "Character reference sheet for the protagonist: 24-year-old courier, short black hair, scar over the left eyebrow, muted teal jacket, neutral pose, clean background, consistent facial structure, full body plus three-quarter portrait.",
+  "outputDirectory": "flowx/comic/characters",
+  "ratio": "3:4",
+  "size": "1024x1365",
+  "references": [],
+  "metadata": {
+    "projectionId": "comic.character_design",
+    "sourceNodeId": "character_design",
+    "group": "characters",
+    "order": 10
+  }
+}

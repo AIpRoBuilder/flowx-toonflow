@@ -1,0 +1,23 @@
+{
+  "name": "flowx-toonflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Toonflow plugins and protocol for running FlowX creative workflows",
+  "scripts": {
+    "verify:upstream": "node scripts/verify-upstream.mjs",
+    "build": "node scripts/build-plugins.mjs",
+    "install:skill": "node scripts/install-skill.mjs",
+    "pack": "bash scripts/pack-release.sh",
+    "test:contract": "python3.10 -m pytest tests/contract tests/projection tests/media-mock -q",
+    "test:types": "node --test tests/types/schemas.test.ts tests/types/ledger.test.ts tests/types/projection.test.ts",
+    "test:runtime": "bun test tests/runtime/bridge.test.ts",
+    "test": "npm run test:contract && npm run test:types"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "devDependencies": {
+    "zod": "^4.6.2"
+  }
+}

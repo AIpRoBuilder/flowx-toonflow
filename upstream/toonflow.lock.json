@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "auditedAt": "2026-12-09",
+  "toonflow": {
+    "repository": "https://github.com/HBAI-Ltd/Toonflow-app",
+    "branch": "master",
+    "commit": "4c38a988cf15864603b322baa1cf23be2e4f1bad",
+    "commitDate": "2026-12-08T11:28:23+08:00"
+  },
+  "flowx": {
+    "repository": "https://github.com/AIpRoBuilder/FlowX",
+    "branch": "main",
+    "commit": "f03defcb50254fa73c431fa0df2a6b8ad3a6279f",
+    "commitDate": "2026-12-07T16:01:08+08:00"
+  },
+  "notes": [
+    "Tool and node scaffold packages are private workspace packages; plugins must be built from a matching Toonflow checkout.",
+    "FlowX current run_step awaiting payload has no structured action field; v1 derives actions in the Host Agent."
+  ]
+}
